@@ -1,7 +1,7 @@
 // Publishes the static export (web/out) to the repository root, where
 // GitHub Pages (legacy "main /" source) serves it.
 //
-//   npm run deploy   →   next build && node scripts/deploy.mjs
+//   npm run deploy   →   node scripts/build.mjs && node scripts/deploy.mjs
 //
 // Only entries this script created are ever removed: the previous run's
 // top-level entries are recorded in .deploy-manifest.json.
@@ -30,7 +30,7 @@ const PROTECTED = new Set([
 ]);
 
 if (!existsSync(join(out, "index.html"))) {
-  console.error("deploy: web/out/index.html not found — run `next build` first.");
+  console.error("deploy: web/out/index.html not found — run `npm run build` first.");
   process.exit(1);
 }
 

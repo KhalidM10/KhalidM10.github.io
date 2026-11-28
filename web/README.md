@@ -1,57 +1,67 @@
-# Khalid Rabe — portfolio source
+# Khalid Rabe: portfolio source
 
-A cinematic one-page portfolio built with Next.js 16 (static export), React 19, TypeScript, Tailwind CSS 4, GSAP + ScrollTrigger and Lenis.
+The idea: **the site is built for bad signal, and lets you feel it.** Four bars in the header (and huge ones in the hero) set the signal level. Every level is a complete, designed version of the portfolio:
+
+| Level | What you get | What it downloads |
+| --- | --- | --- |
+| **4G** | Web fonts, full-colour screenshots, motion | everything |
+| **3G** | Same layout, condensed type, 1-bit dithered screenshots of a few KB, no motion | fonts + dithers |
+| **EDGE** | System fonts, no images, browser-default styling on purpose | HTML, CSS, one small script |
+| **No data** | The portfolio as a `*254#` USSD session on a feature phone, 182 characters a screen | nothing new: the menus ship inside the page |
+
+Visitors whose browser reports a slow connection or Data Saver (Network Information API) start on a lighter level automatically, and never download what that level leaves out. Changing level repaints the page in interlaced passes, like an image arriving over a slow line.
+
+## How it's built
+
+There is no client-side framework. React renders every page to static HTML **at build time only**; the browser gets about 5 KB (gzipped) of plain TypeScript for the interactive parts.
+
+```
+src/
+  content/       site.ts (you), work.ts (projects + case studies), ussd.ts (the USSD menus)
+  components/    page sections, rendered to HTML at build time
+  client/        the only JS shipped: signal bars, readout, USSD phone, seat model, contact form
+  lib/           signal.ts (levels + the pre-paint script), media.ts (real file sizes), ussd-core.ts
+  styles/        site.css: one design per tier (rich, plain, ussd)
+  build/         render.tsx: turns everything into HTML files
+scripts/
+  build.mjs      esbuild + render -> out/
+  deploy.mjs     copies out/ to the repository root for GitHub Pages
+  make-media.py  real screenshots (media-src/) -> full-colour webp + 1-bit dither per image
+  make-og.mjs    public/og.png, the social preview
+public/          fonts (OFL), media/work, icon.svg, og.png
+media-src/       the original screenshots
+e2e/             Playwright tests
+```
 
 ## Scripts
 
 ```bash
 npm install
-npm run dev        # http://localhost:3000
-npm run deploy     # next build (static export to out/) + copy to the repository root for GitHub Pages
-npm run serve      # serve the deployed repo root like GitHub Pages does (http://localhost:3219)
-npm run test:e2e   # Playwright: desktop, Pixel 7 and reduced-motion projects, using the system Chrome
+npm run dev        # build, watch and serve on http://localhost:3000
+npm run build      # build into out/
+npm run deploy     # build + publish to the repository root (what GitHub Pages serves)
+npm run typecheck
+npm run media      # rebuild screenshots for every level (needs Python 3 with Pillow + NumPy)
+npm run test:e2e   # Playwright on desktop, Pixel 7 and reduced motion (system Chrome); run after build
 ```
 
-Run the end-to-end tests after `npm run deploy`, because they test the built files at the repository root. The tests never send real email: EmailJS is mocked.
+## Common edits
 
-## Where things live
-
-```
-src/
-  config/site.ts        name, role, location, email, socials, résumé, EmailJS keys, nav
-  content/work.ts       the five case studies (verbatim copy) + experience log
-  content/projects.ts   the Concept lab: three AI-generated concept demonstrations
-  app/                  layout (fonts, metadata), page (section order), globals.css, not-found (404.html)
-  lib/                  gsap.ts (useGsap, intro signal), heroFrames.ts (hero frame-sequence loader), rich.tsx
-  components/
-    sections/           Hero, Intro, About, Marquee, Capabilities, Work (+CaseDialog, WorkPreview),
-                        Projects = Concept lab (+ProjectDialog), Process, Experience, Closer, Contact (+ContactForm)
-    dialog/             shared dialog transitions, focus trap, content swap
-    motion/             Reveals (data-reveal*), Interactions (data-magnetic, data-scramble)
-    providers/          SmoothScroll (Lenis ↔ ScrollTrigger, scrollToTarget, lockScroll)
-    ui/, visuals/       Lines, RollText, SectionLabel, LocalTime, LazyVideo, NeuralField
-scripts/deploy.mjs      publishes out/ to the repository root (and writes .nojekyll)
-scripts/serve.mjs       local static server with GitHub Pages behaviour (clean URLs, 404.html, byte ranges)
-e2e/site.spec.ts        end-to-end tests
-```
-
-To change the display name, edit `site.name` in `src/config/site.ts`. The hero, nav, footer wordmark and metadata all read from it.
+- **Your photo:** put it in `public/media/` and set `photo` in `src/content/site.ts`. Until then the About section shows a SIM card.
+- **A new project:** add it to `src/content/work.ts`. The USSD menus, sitemap and case-study page follow automatically. `hidden: true` keeps a project off the site.
+- **A new screenshot:** drop it in `media-src/`, add it to `JOBS` in `scripts/make-media.py`, run `npm run media`.
 
 ## Type
 
-- **Archivo** (variable width axis) for display. Hero lines widen as you scroll (`--wdth`), and the footer wordmark letters expand on hover.
-- **Instrument Serif** italic for accent words.
-- **Geist** for body text and **Geist Mono** for labels.
+- **Anybody** (variable width 50–150): display. Its width follows the signal: wide on 4G, condensed on 3G.
+- **Atkinson Hyperlegible Next + Mono**: text and data, designed by the Braille Institute for legibility.
+- **Tiny5**: the feature-phone screen.
 
-All fonts are self-hosted at build time via `next/font`.
+All are SIL Open Font License; see `public/fonts/LICENSE.txt`. On EDGE none of them load.
 
-## Media
+## Accessibility
 
-All imagery and video are AI-generated renders from the Canva design "Hero The Orbit". The About portrait is captioned as an AI render. The three Concept lab projects are AI-generated concept demonstrations and are labelled that way everywhere they appear. The Continental case-study preview is a screenshot of the live client site.
-
-## Motion and accessibility
-
-- Under `prefers-reduced-motion` there is no Lenis, no preloader count, a still hero image and no pinning, and the Concept lab becomes a vertical list.
-- Scroll reveals animate **opacity only**, never `visibility`, so content that hasn't been revealed yet can still be reached by keyboard and screen readers.
-- Dialogs trap focus, close on Escape and return focus to the button that opened them. The mobile menu does the same.
-- Magnetic and scramble hover effects only run on fine pointers.
+- The signal control is a radio group: Tab to it, arrow keys to change level. Changes are announced.
+- Reduced motion: no transitions, no first-load animation; every level still works.
+- Without JavaScript the full 4G page renders, and the contact form falls back to `mailto:`.
+- Lighthouse (mobile): 99 performance, 100 accessibility, 100 best practices, 100 SEO.
