@@ -1,0 +1,4 @@
+User-Agent: *
+Allow: /
+
+Sitemap: https://khalidm10.github.io/sitemap.xml
