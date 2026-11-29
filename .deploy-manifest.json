@@ -2,18 +2,14 @@
   "note": "Written by web/scripts/deploy.mjs",
   "entries": [
     "404.html",
-    "__next.__PAGE__.txt",
-    "__next._full.txt",
-    "__next._tree.txt",
-    "_next",
-    "_not-found",
-    "_not-found.html",
-    "_not-found.txt",
+    "assets",
+    "fonts",
     "icon.svg",
     "index.html",
-    "index.txt",
     "media",
+    "og.png",
     "robots.txt",
-    "sitemap.xml"
+    "sitemap.xml",
+    "work"
   ]
 }
