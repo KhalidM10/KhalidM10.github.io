@@ -5,7 +5,9 @@ import SeatHold from "./visuals/SeatHold";
 /**
  * A figure that knows what it costs. Screenshots are CSS background images,
  * so the browser only downloads the version the current signal level asks
- * for: full colour on 4G, a 1-bit dither on 3G, nothing on EDGE.
+ * for: full colour on 4G, a 1-bit dither on 3G, nothing on EDGE. The rules
+ * are generated at build time with URLs relative to the stylesheet, so the
+ * site works from any folder, not just a domain root.
  */
 export default function Figure({ figure, caption }: { figure: FigureData; caption?: string }) {
   if (figure.type === "image") {
@@ -20,17 +22,12 @@ export default function Figure({ figure, caption }: { figure: FigureData; captio
           <span className="on-3g">1-bit dither · {kb(cost.dither)}</span>
           <span className="on-edge">not loaded · {kb(cost.full)} saved</span>
         </div>
+        {/* the image URLs live in generated CSS (scripts/build.mjs), one rule per level */}
         <div
-          className="fig-img"
+          className={`fig-img shot-${figure.name}`}
           role="img"
           aria-label={figure.alt}
-          style={
-            {
-              "--full": `url(/media/work/${figure.name}.webp)`,
-              "--dither": `url(/media/work/${figure.name}-3g.png)`,
-              aspectRatio: `${figure.width} / ${figure.height}`,
-            } as React.CSSProperties
-          }
+          style={{ aspectRatio: `${figure.width} / ${figure.height}` }}
         />
         <p className="fig-skipped">
           <span>[Image skipped on EDGE · {kb(cost.full)} saved]</span> {figure.alt}

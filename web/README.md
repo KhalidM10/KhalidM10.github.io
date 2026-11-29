@@ -39,6 +39,7 @@ e2e/             Playwright tests
 npm install
 npm run dev        # build, watch and serve on http://localhost:3000
 npm run build      # build into out/
+npm run preview    # build into out-preview/ with relative links, for hosting from any folder
 npm run deploy     # build + publish to the repository root (what GitHub Pages serves)
 npm run typecheck
 npm run media      # rebuild screenshots for every level (needs Python 3 with Pillow + NumPy)

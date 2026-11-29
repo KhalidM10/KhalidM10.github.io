@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "node scripts/build.mjs --watch & node scripts/serve.mjs 3000 out",
     "build": "node scripts/build.mjs",
+    "preview": "node scripts/build.mjs --preview",
     "deploy": "node scripts/build.mjs && node scripts/deploy.mjs",
     "typecheck": "tsc --noEmit",
     "media": "python3 scripts/make-media.py",

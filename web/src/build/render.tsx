@@ -30,6 +30,17 @@ function page(file: string, meta: Meta, assets: Assets, body: ReactElement): Pag
   return { file, html: `<!DOCTYPE html>${html}` };
 }
 
+/** Every screenshot on the site, so the build can write one CSS rule per signal level. */
+export function shotNames(): string[] {
+  const names = new Set<string>();
+  for (const p of visibleProjects) {
+    if (p.cover.type === "image") names.add(p.cover.name);
+    for (const s of p.sections)
+      for (const b of s.blocks) if (b.kind === "figure" && b.figure.type === "image") names.add(b.figure.name);
+  }
+  return [...names];
+}
+
 export function renderSite(assets: Assets): Page[] {
   const pages: Page[] = [
     page(
